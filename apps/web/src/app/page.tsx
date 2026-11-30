@@ -38,6 +38,8 @@ import type { Session } from '@supabase/supabase-js'
 import type { Member, Relationship } from '@/lib/types'
 import { useNotifications } from '@/lib/useNotifications'
 import { useTreeRole, touchTreeActivity } from '@/lib/useTreeRole'
+import FamiliaPlusModal from '@/components/FamiliaPlusModal'
+import { onOpenFamiliaPlus, type PlusReason } from '@/lib/familyPlan'
 
 // Build trigger: v4.1-professional-invites
 
@@ -133,6 +135,18 @@ export default function AppleTreeDashboard() {
 
   // ── Detección de token de invitación en la URL ──────────────────
   // Si el usuario llegó desde un correo de invitación, la URL trae
+  // Familia Plus: se abre desde cualquier parte (openFamiliaPlus) y al volver
+  // de pagar en Stripe (?plus=gracias).
+  const [plusOpen, setPlusOpen] = useState<{ reason: PlusReason, thanks?: boolean } | null>(null)
+  useEffect(() => onOpenFamiliaPlus(reason => setPlusOpen({ reason })), [])
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const v = new URLSearchParams(window.location.search).get('plus')
+    if (!v) return
+    if (v === 'gracias') setPlusOpen({ reason: null, thanks: true })
+    window.history.replaceState({}, '', window.location.pathname + window.location.hash)
+  }, [])
+
   // ?invite=<token>. Lo guardamos en localStorage y pre-llenamos el email
   // del signup con el email al que se le mandó la invitación. El
   // procesamiento (marcar aceptada + enlazar al member) sucede en
@@ -1343,6 +1357,15 @@ export default function AppleTreeDashboard() {
           />
         )}
 
+        {plusOpen && currentTreeId !== DEMO_TREE_ID && (
+          <FamiliaPlusModal
+            treeId={currentTreeId}
+            familyName={families.find(f => f.tree_id === currentTreeId)?.tree_name || 'Tu familia'}
+            reason={plusOpen.reason}
+            thanks={plusOpen.thanks}
+            onClose={() => setPlusOpen(null)}
+          />
+        )}
         {isStoryModalOpen && <AddStoryModal treeId={currentTreeId} actorMember={storyActor} onClose={() => { setIsStoryModalOpen(false); setStoryActor(null); }} onSave={() => { fetchFamilyData(); setMemoryRefresh(k => k + 1) }} />}
 
         {isTermsOpen && <TermsModal onClose={() => setIsTermsOpen(false)} />}

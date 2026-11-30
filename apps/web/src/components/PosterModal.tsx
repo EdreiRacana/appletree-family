@@ -4,10 +4,12 @@ import React, { useEffect, useRef, useState } from 'react'
 import { X, Download } from 'lucide-react'
 import type { Member, Relationship } from '@/lib/types'
 import { renderPoster, posterFileName, POSTER_SIZES, type PosterStyle, type PosterSize } from '@/lib/poster'
+import { useFamilyPlan, openFamiliaPlus } from '@/lib/familyPlan'
 
 // Ventana "Póster del árbol": vista previa en vivo, estilo y tamaño, y
 // descarga en alta resolución (JPG listo para imprimir).
-export default function PosterModal({ members, relationships, familyName, onClose }: {
+export default function PosterModal({ members, relationships, familyName, treeId, onClose }: {
+  treeId?: string
   members: Member[]
   relationships: Relationship[]
   familyName: string
@@ -19,6 +21,9 @@ export default function PosterModal({ members, relationships, familyName, onClos
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const seq = useRef(0)
+  const { plan } = useFamilyPlan(treeId)
+  // A3 es de Familia Plus (Carta siempre gratis).
+  const locked = size === 'a3' && plan !== null && !plan.is_plus
 
   useEffect(() => {
     const id = ++seq.current
@@ -35,6 +40,7 @@ export default function PosterModal({ members, relationships, familyName, onClos
   }, [onClose])
 
   const download = async () => {
+    if (locked) { onClose(); openFamiliaPlus('poster'); return }
     setBusy(true); setError('')
     try {
       const canvas = await renderPoster({ members, relationships, familyName, style, size })
@@ -117,7 +123,7 @@ export default function PosterModal({ members, relationships, familyName, onClos
             <div style={{ display: 'flex', gap: 8 }}>
               {(Object.keys(POSTER_SIZES) as PosterSize[]).map(id => (
                 <button key={id} onClick={() => setSize(id)} aria-pressed={size === id} style={choice(size === id)}>
-                  <span style={{ display: 'block', fontWeight: 700, fontSize: 13.5 }}>{POSTER_SIZES[id].label}</span>
+                  <span style={{ display: 'block', fontWeight: 700, fontSize: 13.5 }}>{POSTER_SIZES[id].label}{id === 'a3' && plan && !plan.is_plus ? <span style={{ marginLeft: 6, fontSize: 10.5, color: 'var(--accent-gold)', fontWeight: 800 }}>✦ PLUS</span> : null}</span>
                   <span style={{ display: 'block', fontSize: 11.5, opacity: 0.65 }}>{POSTER_SIZES[id].sub}</span>
                 </button>
               ))}
@@ -136,7 +142,7 @@ export default function PosterModal({ members, relationships, familyName, onClos
         }}>
           {busy
             ? <><span style={{ width: 16, height: 16, border: '2px solid currentColor', borderTopColor: 'transparent', borderRadius: '50%', animation: 'afSpin 0.8s linear infinite' }} /> Creando póster en alta calidad…</>
-            : <><Download size={18} /> Descargar póster</>}
+            : locked ? <><span aria-hidden>✦</span> Desbloquear A3 con Familia Plus</> : <><Download size={18} /> Descargar póster</>}
         </button>
         <p style={{ margin: '10px 0 0', fontSize: 11.5, opacity: 0.6, textAlign: 'center' }}>
           Se descarga como imagen JPG de alta resolución. Llévala a cualquier imprenta o imprímela en casa.

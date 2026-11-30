@@ -4,6 +4,7 @@ import type { Member } from '@/lib/types'
 import React, { useState } from 'react'
 import { X, Camera, Save, Calendar, Type } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { isPhotoLimitError, openFamiliaPlus } from '@/lib/familyPlan'
 
 interface AddStoryModalProps {
   treeId: string
@@ -130,7 +131,12 @@ export default function AddStoryModal({ treeId, initialData, onClose, onSave, ac
       onClose()
     } catch (err) {
       console.error('Error saving story:', err)
-      alert('Error al guardar la historia.')
+      if (isPhotoLimitError(err)) {
+        alert('Su familia llegó al límite de fotos del plan gratis. Puedes guardar la historia sin foto, o activar Familia Plus para fotos sin límite.')
+        openFamiliaPlus('fotos')
+      } else {
+        alert('Error al guardar la historia.')
+      }
     } finally {
       setIsSaving(false)
     }

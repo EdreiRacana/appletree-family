@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ChevronDown, Check, Plus, Pencil, Send, Clock, X, Users, GitMerge } from 'lucide-react'
 import MergeFamiliesModal from '@/components/MergeFamiliesModal'
+import { openFamiliaPlus } from '@/lib/familyPlan'
 import { supabase } from '@/lib/supabase'
 import type { Member } from '@/lib/types'
 
@@ -202,6 +203,11 @@ export default function FamilySwitcher({
           {canRename && !renaming && (
             <button onClick={() => { setRenaming(true); setNewName(current ? familyLabel(current) : '') }} style={{ ...linkBtn, marginLeft: 30 }}>
               <Pencil size={13} /> Cambiar nombre de esta familia
+            </button>
+          )}
+          {current && !renaming && (
+            <button onClick={() => { close(); openFamiliaPlus('menu') }} style={{ ...linkBtn, marginLeft: 30, color: 'var(--accent-gold)', fontWeight: 800 }}>
+              <span aria-hidden>✦</span> Familia Plus
             </button>
           )}
           {canRename && !renaming && (

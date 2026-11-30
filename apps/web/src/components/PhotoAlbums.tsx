@@ -7,6 +7,7 @@
 // - Renombrar/borrar: quien lo creó o un administrador del árbol.
 // - Ver una foto en grande: la misma ventana que Historias.
 import React, { useEffect, useRef, useState } from 'react'
+import { isPhotoLimitError, openFamiliaPlus } from '@/lib/familyPlan'
 import { X, Image as ImageIcon, Trash2, Upload, ChevronLeft, Pencil, Loader2, Plus } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useTreeRole } from '@/lib/useTreeRole'
@@ -152,6 +153,7 @@ export default function PhotoAlbums({ treeId, onClose }: PhotoAlbumsProps) {
     if (!list.length) { setError('Elige archivos de imagen.'); return }
     setUploading({ done: 0, total: list.length })
     let failed = 0
+    let limitHit = false
     let cover = selected.cover_url
     for (const file of list) {
       try {
@@ -170,13 +172,15 @@ export default function PhotoAlbums({ treeId, onClose }: PhotoAlbumsProps) {
           await supabase.from('albums').update({ cover_url: url }).eq('id', selected.id)
           setAlbums(prev => prev.map(a => (a.id === selected.id ? { ...a, cover_url: url } : a)))
         }
-      } catch {
+      } catch (e) {
+        if (isPhotoLimitError(e)) { limitHit = true; failed += list.length - (uploading?.done ?? 0); break }
         failed++
       }
       setUploading(u => (u ? { ...u, done: u.done + 1 } : u))
     }
     setUploading(null)
     if (fileRef.current) fileRef.current.value = ''
+    if (limitHit) { setError('Su familia llegó al límite de fotos del plan gratis. Con Familia Plus pueden seguir sin límite.'); openFamiliaPlus('fotos'); return }
     if (failed) setError(failed === list.length ? 'No se pudo subir ninguna foto. Revisa tu conexión e intenta de nuevo.' : `${failed} foto(s) no se pudieron subir.`)
   }
 

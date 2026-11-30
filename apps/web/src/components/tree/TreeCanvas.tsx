@@ -858,6 +858,7 @@ export default function TreeCanvas({ members: allMembers, relationships: allRela
             members={allMembers}
             relationships={allRelationships}
             familyName={familyName || 'Nuestra familia'}
+            treeId={allMembers[0]?.treeId}
             onClose={() => setPosterOpen(false)}
           />
         )}
