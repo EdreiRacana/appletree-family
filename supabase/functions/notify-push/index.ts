@@ -69,6 +69,7 @@ function actionToUrl(action: string | null, relatedId: string | null): string {
     case 'open_event_thread':  return `${APP_URL}/?event=${relatedId || ''}`
     case 'open_wall':          return `${APP_URL}/?wall=1`
     case 'open_stories':       return `${APP_URL}/?stories=1`
+    case 'open_member':        return `${APP_URL}/?member=${relatedId || ''}`
     default:                    return APP_URL
   }
 }

@@ -458,15 +458,41 @@ export default function AppleTreeDashboard() {
     return () => { alive = false }
   }, [sessionUserId, currentTreeId])
 
+  // Aviso de cumpleaños: si la persona vive y tiene cuenta, se abre el chat
+  // para felicitarla; si no (finado, sin cuenta o uno mismo), su ficha.
+  const openMemberFromNotif = (memberId: string) => {
+    const m = treeData.members.find(x => x.id === memberId)
+    if (!m) return
+    if (m.userId && m.userId !== myUserId && canContact(m)) setChattingWithMember(m)
+    else setSelectedMember(m)
+  }
+
+  // Desde el push al celular llega ?member=<id>: se abre en cuanto carga la familia.
+  const [pendingMemberId, setPendingMemberId] = useState<string | null>(null)
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const id = new URLSearchParams(window.location.search).get('member')
+    if (!id) return
+    setPendingMemberId(id)
+    window.history.replaceState({}, '', window.location.pathname + window.location.hash)
+  }, [])
+  useEffect(() => {
+    if (!pendingMemberId || !treeData.members.some(x => x.id === pendingMemberId)) return
+    openMemberFromNotif(pendingMemberId)
+    setPendingMemberId(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingMemberId, treeData.members])
+
   const handleNotificationClick = (
-    action: 'open_events' | 'open_stories' | 'open_chat' | 'open_event_thread' | 'open_wall' | 'open_suggestions' | 'open_tree',
-    notif?: { senderMemberId?: string; activityId?: string; treeId?: string | null }
+    action: 'open_events' | 'open_stories' | 'open_chat' | 'open_event_thread' | 'open_wall' | 'open_suggestions' | 'open_tree' | 'open_member',
+    notif?: { senderMemberId?: string; activityId?: string; memberId?: string; treeId?: string | null }
   ) => {
     // Avisos de otra familia: primero se abre esa familia.
     if (notif?.treeId && notif.treeId !== currentTreeId && currentTreeId !== DEMO_TREE_ID) {
       void reloadFamilies()
       switchTree(notif.treeId)
       if (action === 'open_suggestions') setIsSuggestionsOpen(true)
+      if (action === 'open_member' && notif.memberId) setPendingMemberId(notif.memberId)
       markAllRead()
       return
     }
@@ -484,6 +510,8 @@ export default function AppleTreeDashboard() {
       setActiveTab('Buzón')
     } else if (action === 'open_suggestions') {
       setIsSuggestionsOpen(true)
+    } else if (action === 'open_member' && notif?.memberId) {
+      openMemberFromNotif(notif.memberId)
     }
     markAllRead()
   }
