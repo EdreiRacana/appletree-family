@@ -456,6 +456,7 @@ export default function Topbar({
                           : n.action === 'open_wall' ? 'Abrir Buzón →'
                           : n.action === 'open_suggestions' ? 'Ver sugerencias →'
                           : n.action === 'open_tree' ? 'Ver familia →'
+                          : n.action === 'open_member' ? 'Ver →'
                           : 'Ver Historias →'
                         }
                       </span>

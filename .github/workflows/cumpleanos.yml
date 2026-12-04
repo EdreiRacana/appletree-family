@@ -1,0 +1,29 @@
+name: Avisos de cumpleaños
+
+# Cada mañana a las 8:00 a. m. (hora del centro de México) revisa quién
+# cumple años hoy y deja el aviso en la campanita de cada familiar; quien
+# tenga activadas las notificaciones en el celular también lo recibe ahí.
+# La lógica vive en la base: función avisos_cumpleanos_hoy()
+# (supabase/migrations/026_cumpleanos_push.sql). Si se corre dos veces el
+# mismo día no repite avisos.
+#
+# Secreto de GitHub que usa:
+#   SUPABASE_DB_URL  (el mismo del respaldo y del resumen semanal)
+#
+# Para probar: pestaña Actions → "Avisos de cumpleaños" → Run workflow.
+
+on:
+  schedule:
+    - cron: '0 14 * * *'   # 14:00 UTC = 8:00 a. m. en Ciudad de México
+  workflow_dispatch:
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Crear avisos del día
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          n=$(psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -tA -c "select public.avisos_cumpleanos_hoy()")
+          echo "Avisos de cumpleaños creados hoy: $n"

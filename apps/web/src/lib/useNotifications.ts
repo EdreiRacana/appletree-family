@@ -21,7 +21,8 @@ export interface AppNotification {
   title: string
   body?: string
   time: string
-  action: 'open_events' | 'open_stories' | 'open_chat' | 'open_event_thread' | 'open_wall' | 'open_suggestions' | 'open_tree'
+  action: 'open_events' | 'open_stories' | 'open_chat' | 'open_event_thread' | 'open_wall' | 'open_suggestions' | 'open_tree' | 'open_member'
+  memberId?: string           // manzana a abrir (avisos de cumpleaños del día)
   treeId?: string | null      // familia (árbol) de donde viene el aviso
   sortKey: string
   senderMemberId?: string
@@ -128,7 +129,8 @@ export function useNotifications(treeId: string, members: Member[]) {
         .limit(VISIBLE_LIMIT)
 
       ;(data || []).forEach((n: any) => {
-        const emoji = n.type === 'chat' ? '💬'
+        // Los avisos de cumpleaños (migración 026) ya traen su emoji.
+        const emoji = n.type === 'birthday' ? '' : n.type === 'chat' ? '💬'
           : n.type === 'wall' ? '👨‍👩‍👧'
           : n.type === 'event_comment' ? '📅'
           : n.type === 'story_comment' ? '📖' : '🔔'
@@ -138,12 +140,13 @@ export function useNotifications(treeId: string, members: Member[]) {
         list.push({
           id: n.id,
           type: n.type as NotifType,
-          title: `${emoji} ${n.title}`,
+          title: emoji ? `${emoji} ${n.title}` : n.title,
           body: n.body,
           time: relativeTime(n.created_at),
           action: n.action as AppNotification['action'],
           senderMemberId: senderMember?.id,
           activityId: n.type === 'event_comment' ? n.related_id : undefined,
+          memberId: n.action === 'open_member' ? n.related_id : undefined,
           treeId: n.tree_id ?? null,
           sortKey: `1-${n.created_at}`,
           isRead: !!n.read_at,
@@ -152,6 +155,18 @@ export function useNotifications(treeId: string, members: Member[]) {
         })
       })
     } catch { /* ignore */ }
+
+    // Si hoy ya llegó el aviso guardado del cumpleaños, se quita el "¡Hoy!"
+    // calculado de esa misma persona para no verlo dos veces.
+    const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0)
+    const avisadosHoy = new Set(list
+      .filter(n => !n.isDerived && n.type === 'birthday' && n.memberId && new Date(n.createdAt) >= todayStart)
+      .map(n => `bday-${n.memberId}`))
+    if (avisadosHoy.size) {
+      for (let i = list.length - 1; i >= 0; i--) {
+        if (list[i].isDerived && avisadosHoy.has(list[i].id) && list[i].sortKey === '0-000') list.splice(i, 1)
+      }
+    }
 
     // Sort: derivadas urgentes primero, luego persistentes por fecha desc
     list.sort((a, b) => b.sortKey.localeCompare(a.sortKey))
