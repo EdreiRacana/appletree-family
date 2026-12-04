@@ -77,7 +77,7 @@ export default function FamilyWallPanel({ treeId, authorName, authorAvatarUrl, o
   }, [treeId, draft, sending, authorName, authorAvatarUrl])
 
   return (
-    <div style={{
+    <div className="af-compose-panel" style={{
       position: 'fixed',
       top: '92px', left: '128px', bottom: '24px',
       width: 'min(440px, calc(100vw - 156px))',

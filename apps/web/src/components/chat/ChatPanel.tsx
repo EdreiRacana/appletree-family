@@ -168,7 +168,7 @@ export default function ChatPanel({ member, onClose, onInvite }: ChatPanelProps)
   const fullName = `${member.firstName}${member.lastName ? ' ' + member.lastName : ''}`
 
   return (
-    <div style={{
+    <div className="af-compose-panel af-compose-right" style={{
       position: 'fixed',
       top: '88px',
       right: '18px',

@@ -981,3 +981,22 @@ html, body {
   .landing-bg, .landing-firefly { animation: none; }
   .landing-firefly { display: none; }
 }
+
+/* --- Paneles con barra de escribir (chat, buzón, comentarios) ---
+   Dejan libre la franja de abajo: en celular la barra de navegación
+   (64px + zona segura del iPhone) y, en ambos tamaños, el letrero
+   flotante de abajo a la derecha (~44px a 12px del borde). Así el campo
+   de escribir y el botón de enviar siempre quedan visibles y tocables. */
+.af-compose-right {
+  bottom: 72px !important;
+}
+@media (max-width: 768px) {
+  .af-compose-panel {
+    top: 68px !important;
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 10px) !important;
+    border-radius: 16px !important;
+  }
+}

@@ -98,7 +98,7 @@ export default function EventCommentsPanel({
   }, [activityId, draft, sending, authorName, authorAvatarUrl])
 
   return (
-    <div style={{
+    <div className="af-compose-panel af-compose-right" style={{
       position: 'fixed',
       top: '88px', right: '18px', bottom: '18px',
       width: 'min(420px, calc(100vw - 36px))',

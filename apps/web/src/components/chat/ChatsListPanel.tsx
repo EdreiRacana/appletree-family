@@ -66,7 +66,7 @@ export default function ChatsListPanel({ members, onOpenChat, onClose }: ChatsLi
   members.forEach(m => { if (m.userId) memberByUserId.set(m.userId, m) })
 
   return (
-    <div style={{
+    <div className="af-compose-panel" style={{
       position: 'fixed',
       top: '92px',
       left: '128px',
