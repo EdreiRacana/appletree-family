@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { ChevronDown, Check, Plus, Pencil, Send, Clock, X, Users, GitMerge, Archive } from 'lucide-react'
+import { ChevronDown, Check, Plus, Pencil, Send, Clock, X, Users, GitMerge, Archive, BookOpen } from 'lucide-react'
 import MergeFamiliesModal from '@/components/MergeFamiliesModal'
 import BackupModal from '@/components/BackupModal'
+import LibroModal from '@/components/LibroModal'
 import { openFamiliaPlus, useFamilyPlan } from '@/lib/familyPlan'
 import { supabase } from '@/lib/supabase'
 import type { Member } from '@/lib/types'
@@ -70,6 +71,7 @@ export default function FamilySwitcher({
   const [mergeOpen, setMergeOpen] = useState(false)
   const [backupOpen, setBackupOpen] = useState(false)
   const { plan } = useFamilyPlan(currentTreeId)
+  const [libroOpen, setLibroOpen] = useState(false)
   const [open, setOpen] = useState(false)
   const [found, setFound] = useState<FoundTree[]>([])
   const [busy, setBusy] = useState<string | null>(null)
@@ -218,6 +220,11 @@ export default function FamilySwitcher({
               <Archive size={13} /> Descargar todo (respaldo){plan && !plan.is_plus ? <span style={{ fontSize: 10, fontWeight: 800, opacity: 0.85 }}>✦ PLUS</span> : null}
             </button>
           )}
+          {current && !renaming && members.length > 0 && (
+            <button onClick={() => { close(); setLibroOpen(true) }} style={{ ...linkBtn, marginLeft: 30 }}>
+              <BookOpen size={13} /> Libro familiar (PDF)
+            </button>
+          )}
           {canRename && !renaming && (
             <button onClick={() => { close(); setMergeOpen(true) }} style={{ ...linkBtn, marginLeft: 30 }}>
               <GitMerge size={13} /> Unir con otra familia
@@ -305,6 +312,9 @@ export default function FamilySwitcher({
       )}
       {backupOpen && current && (
         <BackupModal treeId={current.tree_id} familyName={familyLabel(current)} members={members} onClose={() => setBackupOpen(false)} />
+      )}
+      {libroOpen && current && (
+        <LibroModal treeId={currentTreeId} familyName={familyLabel(current)} members={members} onClose={() => setLibroOpen(false)} />
       )}
       {mergeOpen && current && (
         <MergeFamiliesModal
