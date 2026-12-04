@@ -29,7 +29,7 @@ const imgCache = new Map<string, Promise<HTMLImageElement | null>>()
 
 // Se descarga como blob para que una foto sin permisos (CORS) no "manche" el
 // canvas: si falla, se usan las iniciales.
-function loadImage(src?: string | null): Promise<HTMLImageElement | null> {
+export function loadImage(src?: string | null): Promise<HTMLImageElement | null> {
   if (!src) return Promise.resolve(null)
   if (!imgCache.has(src)) {
     imgCache.set(src, (async () => {
@@ -68,7 +68,7 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, maxW: number, font
   return text
 }
 
-function drawRibbon(ctx: CanvasRenderingContext2D, x: number, y: number, h: number) {
+export function drawRibbon(ctx: CanvasRenderingContext2D, x: number, y: number, h: number) {
   // Mismo listón de MourningRibbon (viewBox 40×56), escalado a alto h.
   const k = h / 56
   ctx.save()

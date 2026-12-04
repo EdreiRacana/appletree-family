@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { ChevronDown, Check, Plus, Pencil, Send, Clock, X, Users, GitMerge } from 'lucide-react'
+import { ChevronDown, Check, Plus, Pencil, Send, Clock, X, Users, GitMerge, BookOpen } from 'lucide-react'
 import MergeFamiliesModal from '@/components/MergeFamiliesModal'
+import LibroModal from '@/components/LibroModal'
 import { openFamiliaPlus } from '@/lib/familyPlan'
 import { supabase } from '@/lib/supabase'
 import type { Member } from '@/lib/types'
@@ -67,6 +68,7 @@ export default function FamilySwitcher({
   families, currentTreeId, members, myUserId, onSwitch, onFamiliesChanged, onTreeDataChanged,
 }: FamilySwitcherProps) {
   const [mergeOpen, setMergeOpen] = useState(false)
+  const [libroOpen, setLibroOpen] = useState(false)
   const [open, setOpen] = useState(false)
   const [found, setFound] = useState<FoundTree[]>([])
   const [busy, setBusy] = useState<string | null>(null)
@@ -210,6 +212,11 @@ export default function FamilySwitcher({
               <span aria-hidden>✦</span> Familia Plus
             </button>
           )}
+          {current && !renaming && members.length > 0 && (
+            <button onClick={() => { close(); setLibroOpen(true) }} style={{ ...linkBtn, marginLeft: 30 }}>
+              <BookOpen size={13} /> Libro familiar (PDF)
+            </button>
+          )}
           {canRename && !renaming && (
             <button onClick={() => { close(); setMergeOpen(true) }} style={{ ...linkBtn, marginLeft: 30 }}>
               <GitMerge size={13} /> Unir con otra familia
@@ -294,6 +301,9 @@ export default function FamilySwitcher({
 
           {error && <p role="alert" style={{ margin: '8px 4px 0', color: '#D9534F', fontSize: 12, fontWeight: 600 }}>{error}</p>}
         </div>
+      )}
+      {libroOpen && current && (
+        <LibroModal treeId={currentTreeId} familyName={familyLabel(current)} members={members} onClose={() => setLibroOpen(false)} />
       )}
       {mergeOpen && current && (
         <MergeFamiliesModal
