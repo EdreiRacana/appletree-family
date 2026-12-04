@@ -57,11 +57,13 @@ export default function FamiliaPlusModal({ treeId, familyName, reason, thanks, o
   const reasonText: Record<string, string> = {
     fotos: `Su familia ya guardó ${limit} fotos, el máximo del plan gratis. Con Familia Plus pueden seguir guardando recuerdos sin límite.`,
     poster: 'El póster grande A3 para enmarcar es parte de Familia Plus. El tamaño Carta sigue siendo gratis.',
+    respaldo: 'Descargar todo (un ZIP con el árbol, historias y todas las fotos) es parte de Familia Plus, para que nunca se pierdan los recuerdos.',
   }
 
   const features: Array<{ icon: React.ReactNode, title: string, free: string, plus: string }> = [
     { icon: <ImageIcon size={16} />, title: 'Fotos y recuerdos', free: `Hasta ${FREE_PHOTO_LIMIT} fotos`, plus: 'Sin límite' },
     { icon: <Download size={16} />, title: 'Póster del árbol', free: 'Tamaño Carta', plus: 'Carta y A3 para enmarcar' },
+    { icon: <Archive size={16} />, title: 'Descargar todo (respaldo ZIP)', free: '—', plus: 'Incluido' },
     { icon: <GitMerge size={16} />, title: 'Unir familias', free: 'Incluido', plus: 'Incluido' },
     { icon: <Archive size={16} />, title: 'Árbol, chats, historias, cumpleaños', free: 'Incluido', plus: 'Incluido' },
     { icon: <Crown size={16} />, title: 'Insignia "Familia fundadora"', free: '—', plus: FOUNDERS_OFFER ? 'Si te unes en el lanzamiento' : '—' },

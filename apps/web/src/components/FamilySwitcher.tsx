@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { ChevronDown, Check, Plus, Pencil, Send, Clock, X, Users, GitMerge } from 'lucide-react'
+import { ChevronDown, Check, Plus, Pencil, Send, Clock, X, Users, GitMerge, Archive } from 'lucide-react'
 import MergeFamiliesModal from '@/components/MergeFamiliesModal'
-import { openFamiliaPlus } from '@/lib/familyPlan'
+import BackupModal from '@/components/BackupModal'
+import { openFamiliaPlus, useFamilyPlan } from '@/lib/familyPlan'
 import { supabase } from '@/lib/supabase'
 import type { Member } from '@/lib/types'
 
@@ -67,6 +68,8 @@ export default function FamilySwitcher({
   families, currentTreeId, members, myUserId, onSwitch, onFamiliesChanged, onTreeDataChanged,
 }: FamilySwitcherProps) {
   const [mergeOpen, setMergeOpen] = useState(false)
+  const [backupOpen, setBackupOpen] = useState(false)
+  const { plan } = useFamilyPlan(currentTreeId)
   const [open, setOpen] = useState(false)
   const [found, setFound] = useState<FoundTree[]>([])
   const [busy, setBusy] = useState<string | null>(null)
@@ -210,6 +213,11 @@ export default function FamilySwitcher({
               <span aria-hidden>✦</span> Familia Plus
             </button>
           )}
+          {current && !renaming && (
+            <button onClick={() => { close(); if (plan && !plan.is_plus) openFamiliaPlus('respaldo'); else setBackupOpen(true) }} style={{ ...linkBtn, marginLeft: 30 }}>
+              <Archive size={13} /> Descargar todo (respaldo){plan && !plan.is_plus ? <span style={{ fontSize: 10, fontWeight: 800, opacity: 0.85 }}>✦ PLUS</span> : null}
+            </button>
+          )}
           {canRename && !renaming && (
             <button onClick={() => { close(); setMergeOpen(true) }} style={{ ...linkBtn, marginLeft: 30 }}>
               <GitMerge size={13} /> Unir con otra familia
@@ -294,6 +302,9 @@ export default function FamilySwitcher({
 
           {error && <p role="alert" style={{ margin: '8px 4px 0', color: '#D9534F', fontSize: 12, fontWeight: 600 }}>{error}</p>}
         </div>
+      )}
+      {backupOpen && current && (
+        <BackupModal treeId={current.tree_id} familyName={familyLabel(current)} members={members} onClose={() => setBackupOpen(false)} />
       )}
       {mergeOpen && current && (
         <MergeFamiliesModal

@@ -25,7 +25,7 @@ export interface FamilyPlan {
 const OPEN_EVENT = 'open-familia-plus'
 const CHANGED_EVENT = 'family-plan-changed'
 
-export type PlusReason = 'fotos' | 'poster' | 'menu' | null
+export type PlusReason = 'fotos' | 'poster' | 'respaldo' | 'menu' | null
 
 // Abre la ventana de Familia Plus desde cualquier parte de la app.
 export function openFamiliaPlus(reason: PlusReason = 'menu') {
